@@ -3,7 +3,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Download } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import logo from "@/assets/renovar-logo.png.asset.json";
 import {
   arredondarLinhas,
   brl,
@@ -249,7 +248,7 @@ function Orcamento() {
         <header className="flex items-start justify-between gap-6 border-b-4 border-neutral-900 pb-6">
           <div className="rounded-md bg-neutral-900 p-3">
             <img
-              src={logo.url}
+              src="/renovar-logo.png"
               alt="Renovar BR"
               className="h-16 w-auto"
             />

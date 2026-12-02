@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { ArrowLeft, Download } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import logo from "@/assets/renovar-logo.png.asset.json";
 import { brl, calcular, clienteVazio, custosVazios, dadosVazios, type Cliente, type Custos, type Dados } from "@/lib/orcamento";
 
 export const Route = createFileRoute("/_authenticated/admin/$id_/contrato")({
@@ -76,7 +75,7 @@ function Contrato() {
 
       <article className="mx-auto max-w-3xl space-y-4 bg-background p-6 text-sm leading-relaxed sm:p-10 print:p-0">
         <header className="flex items-center justify-between gap-4 border-b pb-4">
-          <img src={logo.url} alt="Renovar BR" className="h-14 w-auto" />
+          <img src="/renovar-logo.png" alt="Renovar BR" className="h-14 w-auto" />
           <p className="rounded border border-destructive px-2 py-1 text-xs font-bold uppercase text-destructive">Minuta para revisão e assinatura</p>
         </header>
         <h1 className="text-center text-lg font-bold uppercase">Contrato de prestação de serviços</h1>
