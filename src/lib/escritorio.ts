@@ -115,3 +115,12 @@ export function parseCsv(texto: string, existentes: { telefone: string; email: s
   const sep = (linhas[0]!.match(/;/g)?.length ?? 0) > (linhas[0]!.match(/,/g)?.length ?? 0) ? ";" : ",";
   return parseLinhas(linhas.map((l) => splitLinha(l, sep)), existentes);
 }
+
+/** Deletes the given prospecting contacts only after the typed confirmation "APAGAR". Touches only ia_contatos. */
+export type ClienteApagar = { from: (t: "ia_contatos") => { delete: (o: { count: "exact" }) => { in: (c: "id", ids: string[]) => PromiseLike<{ error: { message: string } | null; count: number | null }> } } };
+export async function apagarTodosContatos(db: ClienteApagar, ids: string[], confirmacao: string): Promise<{ ok: boolean; removidos: number; erro?: string }> {
+  if (confirmacao.trim() !== "APAGAR" || ids.length === 0) return { ok: false, removidos: 0 };
+  const { error, count } = await db.from("ia_contatos").delete({ count: "exact" }).in("id", ids);
+  if (error) return { ok: false, removidos: 0, erro: error.message };
+  return { ok: true, removidos: count ?? ids.length };
+}

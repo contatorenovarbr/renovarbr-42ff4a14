@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { parseLinhas, parseCsv, resumoMes, custoIA, waNumero, dataBR } from "./escritorio";
-import { mensagemPadrao } from "./escritorio";
+import { mensagemPadrao, apagarTodosContatos } from "./escritorio";
 
 describe("escritorio", () => {
   it("rejeita CSV sem colunas obrigatórias", () => {
@@ -41,5 +41,29 @@ describe("mensagemPadrao", () => {
   });
   it("usa Porto Belo e região sem cidade", () => {
     expect(mensagemPadrao({ nome: "Ana", cidade: " " })).toContain("atendendo Porto Belo e região.");
+  });
+});
+
+describe("apagarTodosContatos", () => {
+  function fake() {
+    const calls: { tabela: string; ids: string[] }[] = [];
+    const db = { from: (t: "ia_contatos") => ({ delete: () => ({ in: async (_c: "id", ids: string[]) => { calls.push({ tabela: t, ids }); return { error: null, count: ids.length }; } }) }) };
+    return { db, calls };
+  }
+  it("cancelar ou confirmação errada não apaga nada", async () => {
+    const { db, calls } = fake();
+    expect((await apagarTodosContatos(db, ["a", "b"], "")).ok).toBe(false);
+    expect((await apagarTodosContatos(db, ["a", "b"], "apagar")).ok).toBe(false);
+    expect(calls).toHaveLength(0);
+  });
+  it("confirmar apaga só os contatos de prospecção informados", async () => {
+    const { db, calls } = fake();
+    const r = await apagarTodosContatos(db, ["a", "b"], "APAGAR");
+    expect(r).toEqual({ ok: true, removidos: 2 });
+    expect(calls).toEqual([{ tabela: "ia_contatos", ids: ["a", "b"] }]);
+  });
+  it("em falha informa o erro", async () => {
+    const db = { from: () => ({ delete: () => ({ in: async () => ({ error: { message: "x" }, count: null }) }) }) };
+    expect(await apagarTodosContatos(db, ["a"], "APAGAR")).toEqual({ ok: false, removidos: 0, erro: "x" });
   });
 });

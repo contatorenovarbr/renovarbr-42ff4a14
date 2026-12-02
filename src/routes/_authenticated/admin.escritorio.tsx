@@ -1,13 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { ArrowLeft, MessageCircle, Upload } from "lucide-react";
+import { ArrowLeft, MessageCircle, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Crud, inp, useTabela, type Campo, type Row } from "@/components/escritorio/Crud";
 import {
   SEGMENTOS, CIDADES_IA, STATUS_CONTATO, CANAIS, STATUS_CONTEUDO, STATUS_AFILIADO,
-  brl, dataBR, mensagemPadrao, waLink, waNumero, resumoMes, custoIA, parseCsv, parseLinhas, type LinhaCsv,
+  brl, dataBR, mensagemPadrao, waLink, waNumero, resumoMes, custoIA, parseCsv, parseLinhas, apagarTodosContatos, type LinhaCsv,
 } from "@/lib/escritorio";
 
 const ABAS = [
@@ -199,6 +199,55 @@ function Whats({ r }: { r: Row }) {
   );
 }
 
+function ApagarTodos({ contatos }: { contatos: Row[] }) {
+  const qc = useQueryClient();
+  const [etapa, setEtapa] = useState<0 | 1 | 2>(0);
+  const [txt, setTxt] = useState("");
+  const [busy, setBusy] = useState(false);
+  const n = contatos.length;
+  const fechar = () => { setEtapa(0); setTxt(""); };
+  async function confirmar() {
+    setBusy(true);
+    const r = await apagarTodosContatos(supabase as never, contatos.map((c) => c.id), txt);
+    setBusy(false);
+    if (!r.ok) { toast.error(r.erro ? `Falha ao apagar. Nada foi removido: ${r.erro}` : "Digite APAGAR para confirmar."); return; }
+    toast.success(`${r.removidos} contato(s) removido(s)`);
+    fechar();
+    qc.invalidateQueries({ queryKey: ["ia"] });
+  }
+  return (
+    <>
+      <button type="button" disabled={n === 0} onClick={() => setEtapa(1)}
+        className="inline-flex items-center gap-2 rounded-md border border-destructive/60 px-3 py-2 text-sm font-semibold text-destructive hover:bg-destructive/10 disabled:opacity-40">
+        <Trash2 className="h-4 w-4" aria-hidden /> Apagar todos
+      </button>
+      {etapa > 0 && (
+        <div role="dialog" aria-modal="true" aria-label="Apagar todos os contatos" className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 sm:items-center">
+          <div className="w-full max-w-md rounded-t-xl border border-destructive/50 bg-card p-5 sm:rounded-xl">
+            <h3 className="font-bold text-destructive">Apagar todos os contatos?</h3>
+            <p className="mt-2 text-sm">Serão apagados <strong>{n} contato(s)</strong> da Prospecção. Esta ação não pode ser desfeita. Nenhum outro dado é afetado.</p>
+            {etapa === 2 && (
+              <label className="mt-4 block text-sm font-semibold">Digite APAGAR para confirmar
+                <input autoFocus value={txt} onChange={(e) => setTxt(e.target.value)} className={`${inp} mt-1`} />
+              </label>
+            )}
+            <div className="mt-5 flex flex-wrap justify-end gap-2">
+              <button type="button" onClick={fechar} className="rounded-md border border-border px-3 py-2 text-sm">Cancelar</button>
+              {etapa === 1 ? (
+                <button type="button" onClick={() => setEtapa(2)} className="rounded-md bg-destructive px-3 py-2 text-sm font-semibold text-destructive-foreground">Continuar</button>
+              ) : (
+                <button type="button" disabled={busy || txt.trim() !== "APAGAR"} onClick={confirmar} className="rounded-md bg-destructive px-3 py-2 text-sm font-semibold text-destructive-foreground disabled:opacity-50">
+                  {busy ? "Apagando…" : "Confirmar exclusão"}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
 const camposContato: Campo[] = [
   { k: "nome", label: "Nome / empresa", obrig: true, lista: true },
   { k: "segmento", label: "Segmento", tipo: "select", opcoes: SEGMENTOS, lista: true },
@@ -216,7 +265,7 @@ function Prospeccao() {
   return <Crud tabela="ia_contatos" ordem="created_at" titulo="Prospecção WhatsApp" campos={camposContato}
     vazio="Nenhum contato ainda. Cadastre ou importe sua planilha CSV."
     filtros={[{ k: "status", label: "Status", opcoes: STATUS_CONTATO }, { k: "segmento", label: "Segmento", opcoes: SEGMENTOS }, { k: "cidade", label: "Cidade", opcoes: CIDADES_IA }]}
-    topo={<Importar existentes={data} />} acoes={(r) => <Whats r={r} />} />;
+    topo={<div className="space-y-2"><div className="flex justify-end"><ApagarTodos contatos={data} /></div><Importar existentes={data} /></div>} acoes={(r) => <Whats r={r} />} />;
 }
 
 function Financeiro() {
