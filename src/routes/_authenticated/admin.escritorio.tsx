@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Crud, inp, useTabela, type Campo, type Row } from "@/components/escritorio/Crud";
 import {
   SEGMENTOS, CIDADES_IA, STATUS_CONTATO, CANAIS, STATUS_CONTEUDO, STATUS_AFILIADO,
-  brl, dataBR, mensagemPadrao, waLink, waNumero, resumoMes, custoIA, parseCsv, type LinhaCsv,
+  brl, dataBR, mensagemPadrao, waLink, waNumero, resumoMes, custoIA, parseCsv, parseLinhas, type LinhaCsv,
 } from "@/lib/escritorio";
 
 const ABAS = [
@@ -95,10 +95,35 @@ function Importar({ existentes }: { existentes: Row[] }) {
   const [prev, setPrev] = useState<LinhaCsv[] | null>(null);
   const [pularDup, setPularDup] = useState(true);
   const [gravando, setGravando] = useState(false);
-  async function ler(file: File) {
-    const r = parseCsv(await file.text(), existentes.map((e) => ({ telefone: String(e["telefone"] ?? ""), email: String(e["email"] ?? "") })));
-    if (r.erro) { toast.error(r.erro); return; }
+  const [abas, setAbas] = useState<{ nome: string; linhas: unknown[][] }[] | null>(null);
+  const [aba, setAba] = useState(0);
+  const [colunas, setColunas] = useState<string[]>([]);
+  const lista = () => existentes.map((e) => ({ telefone: String(e["telefone"] ?? ""), email: String(e["email"] ?? "") }));
+  function aplicar(tab: unknown[][]) {
+    const r = parseLinhas(tab, lista());
+    const cab = (tab[0] ?? []).map((c) => String(c ?? ""));
+    setColunas(Object.entries(r.colunas).map(([k, i]) => `${k} ← "${cab[i] ?? ""}"`));
+    if (r.erro) { toast.error(r.erro); setPrev(null); return; }
     setPrev(r.linhas);
+  }
+  async function ler(file: File) {
+    try {
+      if (/\.csv$/i.test(file.name) || file.type === "text/csv") {
+        setAbas(null);
+        const r = parseCsv(await file.text(), lista());
+        if (r.erro) { toast.error(r.erro); return; }
+        setColunas(Object.keys(r.colunas));
+        setPrev(r.linhas);
+        return;
+      }
+      const XLSX = await import("xlsx");
+      const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
+      const t = wb.SheetNames.map((nome) => ({ nome, linhas: XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets[nome]!, { header: 1, raw: false, defval: "" }) }));
+      if (!t.length) { toast.error("A planilha não tem abas."); return; }
+      setAbas(t); setAba(0); aplicar(t[0]!.linhas);
+    } catch {
+      toast.error("Não foi possível ler o arquivo. Envie .xlsx, .xls ou .csv.");
+    }
   }
   const validas = (prev ?? []).filter((x) => !x.erro && !(pularDup && x.duplicado));
   async function gravar() {
@@ -107,16 +132,23 @@ function Importar({ existentes }: { existentes: Row[] }) {
     setGravando(false);
     if (error) { toast.error(`Falha na importação: ${error.message}`); return; }
     toast.success(`${validas.length} contato(s) importado(s)`);
-    setPrev(null);
+    setPrev(null); setAbas(null);
     qc.invalidateQueries({ queryKey: ["ia"] });
   }
   return (
     <div className="rounded-lg border border-border bg-card p-3 text-sm">
       <label className="inline-flex cursor-pointer items-center gap-2 font-medium">
-        <Upload className="h-4 w-4" /> Importar planilha CSV
-        <input type="file" accept=".csv,text/csv" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) ler(f); e.target.value = ""; }} />
+        <Upload className="h-4 w-4" /> Importar planilha (Excel ou CSV)
+        <input type="file" accept=".csv,.xlsx,.xls,text/csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) ler(f); e.target.value = ""; }} />
       </label>
-      <p className="mt-1 text-xs text-muted-foreground">Colunas: nome, segmento, cidade, telefone, email (separadas por vírgula ou ponto e vírgula).</p>
+      <p className="mt-1 text-xs text-muted-foreground">Aceita .xlsx, .xls e .csv. Colunas reconhecidas: nome (ou empresa), segmento, cidade, telefone (ou WhatsApp/celular), e-mail.</p>
+      {abas && abas.length > 1 && (
+        <label className="mt-2 block"><span className="mb-1 block text-xs text-muted-foreground">Aba da planilha</span>
+          <select value={aba} onChange={(e) => { const i = Number(e.target.value); setAba(i); aplicar(abas[i]!.linhas); }} className={inp}>
+            {abas.map((a, i) => <option key={a.nome} value={i}>{a.nome}</option>)}
+          </select></label>
+      )}
+      {prev && colunas.length > 0 && <p className="mt-2 text-xs text-muted-foreground">Colunas encontradas: {colunas.join(" · ")}</p>}
       {prev && (
         <div className="mt-3 space-y-2">
           <p>{prev.length} linha(s) · {prev.filter((x) => x.erro).length} com erro · {prev.filter((x) => x.duplicado).length} duplicada(s)</p>

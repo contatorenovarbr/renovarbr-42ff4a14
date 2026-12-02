@@ -1,9 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { parseCsv, resumoMes, custoIA, waNumero, dataBR } from "./escritorio";
+import { parseLinhas, parseCsv, resumoMes, custoIA, waNumero, dataBR } from "./escritorio";
 
 describe("escritorio", () => {
   it("rejeita CSV sem colunas obrigatórias", () => {
-    expect(parseCsv("nome,cidade\nA,Itapema").erro).toMatch(/segmento/);
+    expect(parseCsv("nome,cidade\nA,Itapema").erro).toMatch(/telefone/);
+    expect(parseCsv("cidade,telefone\nItapema,1").erro).toMatch(/nome/);
   });
   it("marca duplicados por telefone ou e-mail", () => {
     const r = parseCsv("nome;segmento;cidade;telefone;email\nA;construtora;itapema;(47) 99999-0000;a@x.com\nB;outro;Itajai;;A@X.com", [{ telefone: "", email: "" }]);
@@ -22,5 +23,10 @@ describe("escritorio", () => {
   it("formata telefone e data", () => {
     expect(waNumero("(47) 99795-3323")).toBe("5547997953323");
     expect(dataBR("2026-12-02")).toBe("02/12/2026");
+  });
+  it("mapeia colunas de planilha com sinônimos e preserva acentos", () => {
+    const r = parseLinhas([["Razão Social", "Município", "WhatsApp", "E-mail", "Ramo"], ["Construções São José", "Balneario Camboriu", 47999990000, "Contato@SJ.com", "Administradora"]]);
+    expect(r.erro).toBeNull();
+    expect(r.linhas[0]).toMatchObject({ nome: "Construções São José", cidade: "Balneário Camboriú", telefone: "47999990000", email: "contato@sj.com", segmento: "Administradora" });
   });
 });

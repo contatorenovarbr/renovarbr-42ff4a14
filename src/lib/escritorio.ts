@@ -64,20 +64,37 @@ function casar<T extends string>(v: string, lista: readonly T[]): T | "" {
   return lista.find((x) => semAcento(x) === n) ?? lista.find((x) => n && semAcento(x).startsWith(n)) ?? "";
 }
 
-/** Parses CSV with columns nome, segmento, cidade, telefone, email (comma or semicolon). */
-export function parseCsv(texto: string, existentes: { telefone: string; email: string }[] = []) {
-  const linhas = texto.replace(/^\uFEFF/, "").split(/\r?\n/).filter((l) => l.trim());
-  if (!linhas.length) return { erro: "Arquivo vazio.", linhas: [] as LinhaCsv[] };
-  const sep = (linhas[0]!.match(/;/g)?.length ?? 0) > (linhas[0]!.match(/,/g)?.length ?? 0) ? ";" : ",";
-  const cab = splitLinha(linhas[0]!, sep).map((h) => semAcento(h).replace("e-mail", "email"));
-  const idx = (k: string) => cab.indexOf(k);
-  const faltam = ["nome", "segmento", "cidade", "telefone", "email"].filter((k) => idx(k) < 0);
-  if (faltam.length) return { erro: `Colunas ausentes: ${faltam.join(", ")}.`, linhas: [] as LinhaCsv[] };
+const SINONIMOS: Record<string, string[]> = {
+  nome: ["nome", "empresa", "razao social", "nome da empresa", "contato", "cliente", "nome fantasia"],
+  segmento: ["segmento", "ramo", "tipo", "categoria", "setor"],
+  cidade: ["cidade", "municipio", "local", "localidade"],
+  telefone: ["telefone", "fone", "celular", "whatsapp", "whats", "tel", "contato telefone", "telefone/whatsapp"],
+  email: ["email", "e-mail", "e mail", "correio eletronico"],
+};
+
+/** Maps header cells to field indexes using common Portuguese synonyms. */
+export function mapearColunas(cab: string[]) {
+  const n = cab.map((h) => semAcento(String(h ?? "")).replace(/[_.]/g, " ").replace(/\s+/g, " ").trim());
+  const m: Record<string, number> = {};
+  for (const [campo, sins] of Object.entries(SINONIMOS)) {
+    let i = n.findIndex((h) => sins.includes(h));
+    if (i < 0) i = n.findIndex((h) => sins.some((s) => s.length > 3 && h.includes(s)));
+    if (i >= 0 && !Object.values(m).includes(i)) m[campo] = i;
+  }
+  return m;
+}
+
+/** Validates table rows (first row = header) from CSV or a spreadsheet tab. */
+export function parseLinhas(tabela: unknown[][], existentes: { telefone: string; email: string }[] = []) {
+  const linhas = tabela.map((l) => (l ?? []).map((c) => (c == null ? "" : String(c).trim()))).filter((l) => l.some(Boolean));
+  if (!linhas.length) return { erro: "Planilha vazia.", linhas: [] as LinhaCsv[], colunas: {} as Record<string, number> };
+  const m = mapearColunas(linhas[0]!);
+  if (m["nome"] == null) return { erro: "Não encontrei a coluna de nome (ex.: nome, empresa, razão social).", linhas: [] as LinhaCsv[], colunas: m };
+  if (m["telefone"] == null && m["email"] == null) return { erro: "Não encontrei coluna de telefone nem de e-mail.", linhas: [] as LinhaCsv[], colunas: m };
   const tels = new Set(existentes.map((e) => digitos(e.telefone)).filter(Boolean));
   const mails = new Set(existentes.map((e) => e.email.trim().toLowerCase()).filter(Boolean));
-  const out: LinhaCsv[] = linhas.slice(1).map((l) => {
-    const c = splitLinha(l, sep);
-    const g = (k: string) => c[idx(k)] ?? "";
+  const out: LinhaCsv[] = linhas.slice(1).map((c) => {
+    const g = (k: string) => (m[k] == null ? "" : c[m[k]!] ?? "");
     const r: LinhaCsv = { nome: g("nome"), segmento: casar(g("segmento"), SEGMENTOS) || "Outro", cidade: casar(g("cidade"), CIDADES_IA) || g("cidade"), telefone: g("telefone"), email: g("email").toLowerCase() };
     if (!r.nome) r.erro = "Sem nome";
     else if (r.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) r.erro = "E-mail inválido";
@@ -87,5 +104,13 @@ export function parseCsv(texto: string, existentes: { telefone: string; email: s
     if (r.email) mails.add(r.email);
     return r;
   });
-  return { erro: null, linhas: out };
+  return { erro: null, linhas: out, colunas: m };
+}
+
+/** Parses CSV (comma or semicolon) into validated rows. */
+export function parseCsv(texto: string, existentes: { telefone: string; email: string }[] = []) {
+  const linhas = texto.replace(/^\uFEFF/, "").split(/\r?\n/).filter((l) => l.trim());
+  if (!linhas.length) return parseLinhas([], existentes);
+  const sep = (linhas[0]!.match(/;/g)?.length ?? 0) > (linhas[0]!.match(/,/g)?.length ?? 0) ? ";" : ",";
+  return parseLinhas(linhas.map((l) => splitLinha(l, sep)), existentes);
 }
