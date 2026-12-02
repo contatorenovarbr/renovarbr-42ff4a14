@@ -1,11 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute} from "@tanstack/react-router";
 import { ObrasPublicadas } from "@/components/ObrasPublicadas";
-import { ArrowRight, MessageCircle, PaintRoller, Layers, Brush, Building2, Wrench, Store, MapPin, ImagePlus, Check } from "lucide-react";
+import { ArrowRight, MessageCircle, PaintRoller, Layers, Brush, Building2, Wrench, Store, MapPin, ImagePlus, Check, UserCheck } from "lucide-react";
 import hero from "@/assets/hero.jpg";
 import { Logo } from "@/components/Logo";
 import { HeroArte } from "@/components/HeroArte";
 import { cidadesAtendidas } from "@/data/cidades";
-import { Button } from "@/components/ui/button";
 
 const WA = "https://wa.me/5547997953323?text=Ol%C3%A1%2C%20quero%20solicitar%20um%20or%C3%A7amento";
 
@@ -45,9 +44,9 @@ const audiences = ["Construtoras", "Engenheiros", "Arquitetos", "Administradoras
 
 function WhatsButton({ className = "" }: { className?: string }) {
   return (
-    <a href={WA} target="_blank" rel="noopener noreferrer" aria-label="Falar no WhatsApp (abre em nova aba)"
+    <a href="#obra"
       className={`inline-flex items-center justify-center gap-2 rounded-md border border-border px-6 py-4 font-semibold text-foreground transition hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${className}`}>
-      <MessageCircle className="h-5 w-5" aria-hidden /> WhatsApp
+      <UserCheck className="h-5 w-5" aria-hidden /> Já sou cliente
     </a>
   );
 }
@@ -77,20 +76,6 @@ function Index() {
     <>
       <a href="#conteudo" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">Pular para o conteúdo</a>
 
-      <header className="fixed inset-x-0 top-0 z-40 border-b border-border bg-background/80 backdrop-blur">
-        <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-5 py-4 md:flex md:justify-between">
-          <Link to="/admin" aria-label="Renovar BR">
-            <Logo />
-          </Link>
-          <nav aria-label="Principal" className="hidden gap-8 text-sm text-muted-foreground md:flex">
-            <a className="hover:text-foreground" href="#obra">Obra atual</a>
-            <a className="hover:text-foreground" href="#servicos">Serviços</a>
-            <a className="hover:text-foreground" href="#processo">Como trabalhamos</a>
-            <a className="hover:text-foreground" href="#areas">Áreas</a>
-          </nav>
-          <Button asChild className="shrink-0 font-bold"><a href="#obra">Já sou cliente</a></Button>
-        </div>
-      </header>
 
       <main id="conteudo">
         {/* HERO */}
