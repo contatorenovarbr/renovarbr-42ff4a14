@@ -18,10 +18,10 @@ export type Database = {
         Row: {
           atualizacoes: string
           cidade: string
-          cliente: Json
+          cliente: NonNullable<Json>
           created_at: string
-          custos: Json
-          dados: Json
+          custos: NonNullable<Json>
+          dados: NonNullable<Json>
           endereco: string
           etapa: string
           ficha_publica: string
@@ -35,13 +35,14 @@ export type Database = {
           titulo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           atualizacoes?: string
           cidade?: string
-          cliente?: Json
+          cliente?: NonNullable<Json>
           created_at?: string
-          custos?: Json
-          dados?: Json
+          custos?: NonNullable<Json>
+          dados?: NonNullable<Json>
           endereco?: string
           etapa?: string
           ficha_publica?: string
@@ -58,10 +59,10 @@ export type Database = {
         Update: {
           atualizacoes?: string
           cidade?: string
-          cliente?: Json
+          cliente?: NonNullable<Json>
           created_at?: string
-          custos?: Json
-          dados?: Json
+          custos?: NonNullable<Json>
+          dados?: NonNullable<Json>
           endereco?: string
           etapa?: string
           ficha_publica?: string
@@ -80,15 +81,16 @@ export type Database = {
       orcamentos: {
         Row: {
           created_at: string
-          custos: Json
+          custos: NonNullable<Json>
           empreendimento_id: string
           id: string
           titulo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          custos?: Json
+          custos?: NonNullable<Json>
           empreendimento_id: string
           id?: string
           titulo?: string
@@ -96,7 +98,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          custos?: Json
+          custos?: NonNullable<Json>
           empreendimento_id?: string
           id?: string
           titulo?: string
@@ -118,6 +120,7 @@ export type Database = {
           created_at: string
           id: number
         }
+        ComputedFields: never
         Insert: {
           chave: string
           created_at?: string
@@ -140,6 +143,7 @@ export type Database = {
           unidade: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -174,6 +178,7 @@ export type Database = {
           servicos: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           atualizacoes?: string
           conclusao?: string | null
@@ -216,6 +221,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -233,7 +239,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      admin_exists: { Args: never; Returns: boolean }
+      admin_exists: { Args: Record<PropertyKey, never>; Returns: boolean }
       definir_senha_obra: {
         Args: { _id: string; _senha: string }
         Returns: undefined
@@ -251,7 +257,7 @@ export type Database = {
         Returns: boolean
       }
       obras_publicas: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           cidade: string
           endereco: string
