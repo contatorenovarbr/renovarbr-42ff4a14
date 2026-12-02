@@ -3,6 +3,7 @@ import { ObrasPublicadas } from "@/components/ObrasPublicadas";
 import { ArrowRight, MessageCircle, PaintRoller, Layers, Brush, Building2, Wrench, Store, MapPin, ImagePlus, Check } from "lucide-react";
 import hero from "@/assets/hero.jpg";
 import { Logo } from "@/components/Logo";
+import { HeroArte } from "@/components/HeroArte";
 import { cidadesAtendidas } from "@/data/cidades";
 import { Button } from "@/components/ui/button";
 
@@ -93,21 +94,21 @@ function Index() {
 
       <main id="conteudo">
         {/* HERO */}
-        <section id="topo" className="relative isolate overflow-hidden pt-28 pb-20 md:pt-40 md:pb-32">
-          <img src={hero} alt="Fachada de edifício em pintura com andaimes" width={1600} height={1008}
-            className="absolute inset-0 -z-10 h-full w-full object-cover opacity-50" />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-background via-background/85 to-background/30" aria-hidden />
-          <div className="mx-auto max-w-7xl px-5">
-            <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-accent/40 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-accent">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden /> Litoral de Santa Catarina
+        <section id="topo" className="relative isolate overflow-hidden pt-24 pb-20 md:pt-32 md:pb-28">
+          <img src={hero} alt="" width={1600} height={1008} className="absolute inset-0 -z-20 h-full w-full object-cover opacity-[0.12] grayscale" />
+          <div className="absolute inset-0 -z-10 bg-linear-to-b from-background/40 via-background/80 to-background" aria-hidden />
+          <div className="mx-auto flex max-w-5xl flex-col items-center px-5 text-center">
+            <HeroArte />
+            <p className="mt-6 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.3em] text-silver">
+              <span className="h-px w-8 bg-primary" aria-hidden /> Litoral de Santa Catarina <span className="h-px w-8 bg-primary" aria-hidden />
             </p>
-            <h1 className="max-w-4xl text-5xl font-black uppercase leading-[0.95] sm:text-6xl md:text-8xl">
+            <h1 className="mt-6 max-w-4xl text-4xl font-black uppercase leading-[0.95] sm:text-5xl md:text-7xl">
               Pintura e acabamento <span className="text-primary">de alto padrão</span> para sua obra.
             </h1>
-            <p className="mt-8 max-w-xl text-lg text-muted-foreground">
+            <p className="mt-6 max-w-xl text-base text-muted-foreground md:text-lg">
               Pintura, reforma e acabamento para construtoras, condomínios, residências e comércios em Porto Belo, Itapema, Balneário Camboriú, Camboriú e Itajaí.
             </p>
-            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-10 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
               <QuoteButton /><WhatsButton />
             </div>
           </div>

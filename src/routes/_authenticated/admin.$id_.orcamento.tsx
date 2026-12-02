@@ -434,7 +434,7 @@ function Orcamento() {
           </div>
         </section>
 
-        <footer className="mt-10 border-t-4 border-amber-400 pt-3 text-center text-xs text-neutral-600">
+        <footer className="mt-10 border-t-4 border-orange-500 pt-3 text-center text-xs text-neutral-600">
           Renovar BR · Pintura • Reforma • Acabamento · WhatsApp{" "}
           {WA_NUM} · Porto Belo · Itapema · Balneário Camboriú ·
           Camboriú · Itajaí — SC

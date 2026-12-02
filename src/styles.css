@@ -35,31 +35,33 @@
   --color-paper-foreground: var(--paper-foreground);
   --color-whatsapp: var(--whatsapp);
   --color-brand-orange: var(--brand-orange);
+  --color-silver: var(--silver);
 }
 
 :root {
   --radius: 0.5rem;
-  --background: oklch(0.16 0.004 260);
+  --background: oklch(0.13 0.003 260);
   --foreground: oklch(0.97 0.003 90);
-  --surface: oklch(0.2 0.005 260);
-  --card: oklch(0.21 0.005 260);
+  --surface: oklch(0.17 0.003 260);
+  --card: oklch(0.18 0.003 260);
   --card-foreground: oklch(0.97 0.003 90);
-  --popover: oklch(0.21 0.005 260);
+  --popover: oklch(0.18 0.003 260);
   --popover-foreground: oklch(0.97 0.003 90);
-  --primary: oklch(0.86 0.17 92);
+  --primary: oklch(0.7 0.19 45);
+  --silver: oklch(0.8 0.008 250);
   --brand-orange: oklch(0.72 0.18 50);
-  --primary-foreground: oklch(0.16 0.004 260);
-  --secondary: oklch(0.26 0.005 260);
+  --primary-foreground: oklch(0.99 0.002 90);
+  --secondary: oklch(0.22 0.003 260);
   --secondary-foreground: oklch(0.97 0.003 90);
-  --muted: oklch(0.26 0.005 260);
+  --muted: oklch(0.22 0.003 260);
   --muted-foreground: oklch(0.72 0.008 260);
-  --accent: oklch(0.68 0.14 155);
+  --accent: oklch(0.8 0.008 250);
   --accent-foreground: oklch(0.16 0.004 260);
   --destructive: oklch(0.6 0.22 27);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(1 0 0 / 10%);
+  --border: oklch(1 0 0 / 8%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.86 0.17 92);
+  --ring: oklch(0.7 0.19 45);
   --paper: oklch(0.97 0.004 90);
   --paper-foreground: oklch(0.18 0.004 260);
   --whatsapp: oklch(0.72 0.17 150);
@@ -68,6 +70,7 @@
 @layer base {
   * { border-color: var(--color-border); }
   html { scroll-behavior: smooth; }
+  html, body { overflow-x: clip; }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
@@ -86,6 +89,20 @@
 @utility animate-indeterminate { animation: indeterminate 2.4s ease-in-out infinite; }
 @utility animate-tick { animation: tick .35s ease-out; }
 
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes orbit { to { transform: rotate(360deg); } }
+@keyframes scan { 0%, 100% { transform: translateY(90px); opacity: 0; } 15%, 85% { opacity: 1; } 50% { transform: translateY(330px); } }
+@keyframes twinkle { 0%, 100% { opacity: .15; } 50% { opacity: .9; } }
+@keyframes glow { 0%, 100% { opacity: .35; transform: scale(.96); } 50% { opacity: .55; transform: scale(1.04); } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+@utility draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 2.2s cubic-bezier(.6,.1,.2,1) forwards; }
+@utility orbit { transform-origin: 200px 200px; transform-box: view-box; animation: orbit 60s linear infinite; }
+@utility orbit-rev { animation-duration: 90s; animation-direction: reverse; }
+@utility scan { animation: scan 9s ease-in-out infinite 2.5s; opacity: 0; }
+@utility twinkle { opacity: .15; animation: twinkle 4.5s ease-in-out infinite; }
+@utility hero-glow { background: radial-gradient(circle, color-mix(in oklab, var(--primary) 35%, transparent), transparent 70%); filter: blur(30px); animation: glow 8s ease-in-out infinite; }
+@utility hero-logo { animation: rise 1.2s cubic-bezier(.2,.7,.2,1) both .3s; }
+
 @media print {
   @page { size: A4; margin: 14mm; }
   html, body { background: #fff !important; }
@@ -94,4 +111,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .draw, .orbit, .scan, .twinkle, .hero-glow, .hero-logo { animation: none !important; stroke-dashoffset: 0; }
 }
