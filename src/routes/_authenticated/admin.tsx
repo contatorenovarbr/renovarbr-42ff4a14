@@ -41,6 +41,7 @@ function AdminLayout() {
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3">
           <Link to="/admin" aria-label="Catálogo de orçamentos"><Logo /></Link>
           <div className="flex items-center gap-3">
+            <Link to="/admin/escritorio" className="text-sm font-semibold text-primary hover:underline">Escritório IA</Link>
             <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">Ver site</Link>
             <button onClick={sair} className="inline-flex items-center gap-2 rounded-md border border-border px-3 py-2 text-sm hover:border-primary">
               <LogOut className="h-4 w-4" aria-hidden /> Sair

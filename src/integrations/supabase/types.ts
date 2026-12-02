@@ -78,6 +78,180 @@ export type Database = {
         }
         Relationships: []
       }
+      ia_afiliados: {
+        Row: {
+          categoria: string
+          comissao: number | null
+          created_at: string
+          id: string
+          nome: string
+          observacoes: string
+          status: string
+          updated_at: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          categoria?: string
+          comissao?: number | null
+          created_at?: string
+          id?: string
+          nome?: string
+          observacoes?: string
+          status?: string
+          updated_at?: string
+          url?: string
+        }
+        Update: {
+          categoria?: string
+          comissao?: number | null
+          created_at?: string
+          id?: string
+          nome?: string
+          observacoes?: string
+          status?: string
+          updated_at?: string
+          url?: string
+        }
+        Relationships: []
+      }
+      ia_contatos: {
+        Row: {
+          cidade: string
+          created_at: string
+          email: string
+          id: string
+          nome: string
+          observacoes: string
+          proximo_contato: string | null
+          segmento: string
+          status: string
+          telefone: string
+          ultima_interacao: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cidade?: string
+          created_at?: string
+          email?: string
+          id?: string
+          nome?: string
+          observacoes?: string
+          proximo_contato?: string | null
+          segmento?: string
+          status?: string
+          telefone?: string
+          ultima_interacao?: string | null
+          updated_at?: string
+        }
+        Update: {
+          cidade?: string
+          created_at?: string
+          email?: string
+          id?: string
+          nome?: string
+          observacoes?: string
+          proximo_contato?: string | null
+          segmento?: string
+          status?: string
+          telefone?: string
+          ultima_interacao?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      ia_conteudos: {
+        Row: {
+          canal: string
+          created_at: string
+          data_prevista: string | null
+          formato: string
+          hashtags: string
+          id: string
+          legenda: string
+          link: string
+          status: string
+          tema: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          canal?: string
+          created_at?: string
+          data_prevista?: string | null
+          formato?: string
+          hashtags?: string
+          id?: string
+          legenda?: string
+          link?: string
+          status?: string
+          tema?: string
+          updated_at?: string
+        }
+        Update: {
+          canal?: string
+          created_at?: string
+          data_prevista?: string | null
+          formato?: string
+          hashtags?: string
+          id?: string
+          legenda?: string
+          link?: string
+          status?: string
+          tema?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      ia_lancamentos: {
+        Row: {
+          categoria: string
+          created_at: string
+          data: string
+          descricao: string
+          empreendimento_id: string | null
+          id: string
+          observacao: string
+          tipo: string
+          updated_at: string
+          valor: number
+        }
+        ComputedFields: never
+        Insert: {
+          categoria?: string
+          created_at?: string
+          data?: string
+          descricao?: string
+          empreendimento_id?: string | null
+          id?: string
+          observacao?: string
+          tipo?: string
+          updated_at?: string
+          valor?: number
+        }
+        Update: {
+          categoria?: string
+          created_at?: string
+          data?: string
+          descricao?: string
+          empreendimento_id?: string | null
+          id?: string
+          observacao?: string
+          tipo?: string
+          updated_at?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ia_lancamentos_empreendimento_id_fkey"
+            columns: ["empreendimento_id"]
+            isOneToOne: false
+            referencedRelation: "empreendimentos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orcamentos: {
         Row: {
           created_at: string

@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminIdRouteImport } from './routes/_authenticated/admin.$id'
+import { Route as AuthenticatedAdminEscritorioRouteImport } from './routes/_authenticated/admin.escritorio'
 import { Route as AuthenticatedAdminProdutosRouteImport } from './routes/_authenticated/admin.produtos'
 import { Route as AuthenticatedAdminIdContratoRouteImport } from './routes/_authenticated/admin.$id_.contrato'
 import { Route as AuthenticatedAdminIdOrcamentoRouteImport } from './routes/_authenticated/admin.$id_.orcamento'
@@ -48,6 +49,12 @@ const AuthenticatedAdminIdRoute = AuthenticatedAdminIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminEscritorioRoute =
+  AuthenticatedAdminEscritorioRouteImport.update({
+    id: '/escritorio',
+    path: '/escritorio',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminProdutosRoute =
   AuthenticatedAdminProdutosRouteImport.update({
     id: '/produtos',
@@ -72,6 +79,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/admin/$id': typeof AuthenticatedAdminIdRoute
+  '/admin/escritorio': typeof AuthenticatedAdminEscritorioRoute
   '/admin/produtos': typeof AuthenticatedAdminProdutosRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/$id/contrato': typeof AuthenticatedAdminIdContratoRoute
@@ -81,6 +89,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/admin/$id': typeof AuthenticatedAdminIdRoute
+  '/admin/escritorio': typeof AuthenticatedAdminEscritorioRoute
   '/admin/produtos': typeof AuthenticatedAdminProdutosRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/$id/contrato': typeof AuthenticatedAdminIdContratoRoute
@@ -93,6 +102,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/admin/$id': typeof AuthenticatedAdminIdRoute
+  '/_authenticated/admin/escritorio': typeof AuthenticatedAdminEscritorioRoute
   '/_authenticated/admin/produtos': typeof AuthenticatedAdminProdutosRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/$id_/contrato': typeof AuthenticatedAdminIdContratoRoute
@@ -105,6 +115,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/admin'
     | '/admin/$id'
+    | '/admin/escritorio'
     | '/admin/produtos'
     | '/admin/'
     | '/admin/$id/contrato'
@@ -114,6 +125,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/admin/$id'
+    | '/admin/escritorio'
     | '/admin/produtos'
     | '/admin'
     | '/admin/$id/contrato'
@@ -125,6 +137,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/admin'
     | '/_authenticated/admin/$id'
+    | '/_authenticated/admin/escritorio'
     | '/_authenticated/admin/produtos'
     | '/_authenticated/admin/'
     | '/_authenticated/admin/$id_/contrato'
@@ -181,6 +194,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIdRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/escritorio': {
+      id: '/_authenticated/admin/escritorio'
+      path: '/escritorio'
+      fullPath: '/admin/escritorio'
+      preLoaderRoute: typeof AuthenticatedAdminEscritorioRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/produtos': {
       id: '/_authenticated/admin/produtos'
       path: '/produtos'
@@ -207,6 +227,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminIdRoute: typeof AuthenticatedAdminIdRoute
+  AuthenticatedAdminEscritorioRoute: typeof AuthenticatedAdminEscritorioRoute
   AuthenticatedAdminProdutosRoute: typeof AuthenticatedAdminProdutosRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminIdContratoRoute: typeof AuthenticatedAdminIdContratoRoute
@@ -215,6 +236,7 @@ interface AuthenticatedAdminRouteChildren {
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminIdRoute: AuthenticatedAdminIdRoute,
+  AuthenticatedAdminEscritorioRoute: AuthenticatedAdminEscritorioRoute,
   AuthenticatedAdminProdutosRoute: AuthenticatedAdminProdutosRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminIdContratoRoute: AuthenticatedAdminIdContratoRoute,

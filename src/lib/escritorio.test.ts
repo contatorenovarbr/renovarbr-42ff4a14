@@ -1,0 +1,26 @@
+import { describe, it, expect } from "vitest";
+import { parseCsv, resumoMes, custoIA, waNumero, dataBR } from "./escritorio";
+
+describe("escritorio", () => {
+  it("rejeita CSV sem colunas obrigatórias", () => {
+    expect(parseCsv("nome,cidade\nA,Itapema").erro).toMatch(/segmento/);
+  });
+  it("marca duplicados por telefone ou e-mail", () => {
+    const r = parseCsv("nome;segmento;cidade;telefone;email\nA;construtora;itapema;(47) 99999-0000;a@x.com\nB;outro;Itajai;;A@X.com", [{ telefone: "", email: "" }]);
+    expect(r.linhas[0]!.segmento).toBe("Construtora/Incorporadora");
+    expect(r.linhas[1]!.cidade).toBe("Itajaí");
+    expect(r.linhas[1]!.duplicado).toBe(true);
+    expect(parseCsv("nome,segmento,cidade,telefone,email\nA,,,47999990000,", [{ telefone: "47 99999-0000", email: "" }]).linhas[0]!.duplicado).toBe(true);
+  });
+  it("resume o mês só com lançamentos do mês", () => {
+    const l = [{ tipo: "receita", valor: 1000, data: "2026-12-01" }, { tipo: "despesa", valor: "250.5", data: "2026-12-10" }, { tipo: "receita", valor: 9, data: "2026-11-30" }];
+    expect(resumoMes(l, "2026-12")).toEqual({ entradas: 1000, saidas: 250.5, saldo: 749.5 });
+  });
+  it("calcula custo de IA por milhão de tokens", () => {
+    expect(custoIA(2_000_000, 500_000, 1.5, 6)).toBe(6);
+  });
+  it("formata telefone e data", () => {
+    expect(waNumero("(47) 99795-3323")).toBe("5547997953323");
+    expect(dataBR("2026-12-02")).toBe("02/12/2026");
+  });
+});
