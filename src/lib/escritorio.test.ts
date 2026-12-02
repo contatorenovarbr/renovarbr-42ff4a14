@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { parseLinhas, parseCsv, resumoMes, custoIA, waNumero, dataBR } from "./escritorio";
+import { mensagemPadrao } from "./escritorio";
 
 describe("escritorio", () => {
   it("rejeita CSV sem colunas obrigatórias", () => {
@@ -28,5 +29,17 @@ describe("escritorio", () => {
     const r = parseLinhas([["Razão Social", "Município", "WhatsApp", "E-mail", "Ramo"], ["Construções São José", "Balneario Camboriu", 47999990000, "Contato@SJ.com", "Administradora"]]);
     expect(r.erro).toBeNull();
     expect(r.linhas[0]).toMatchObject({ nome: "Construções São José", cidade: "Balneário Camboriú", telefone: "47999990000", email: "contato@sj.com", segmento: "Administradora" });
+  });
+});
+
+describe("mensagemPadrao", () => {
+  it("personaliza nome e cidade", () => {
+    const m = mensagemPadrao({ nome: "Ana", cidade: "Itapema" });
+    expect(m.startsWith("Olá, Ana! Tudo bem?\n\nAqui é da RENOVAR BR")).toBe(true);
+    expect(m).toContain("atendendo Itapema e região.");
+    expect(m.endsWith("trabalho:\nhttps://renovarbr.online")).toBe(true);
+  });
+  it("usa Porto Belo e região sem cidade", () => {
+    expect(mensagemPadrao({ nome: "Ana", cidade: " " })).toContain("atendendo Porto Belo e região.");
   });
 });

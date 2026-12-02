@@ -22,8 +22,9 @@ export function waNumero(tel: string) {
   return d.length <= 11 ? `55${d}` : d;
 }
 export function mensagemPadrao(c: { nome: string; cidade: string }) {
-  const nome = c.nome.trim() || "tudo bem";
-  return `Olá, ${nome}! Aqui é da Renovar BR, empresa de pintura, reforma e acabamento${c.cidade ? ` atendendo ${c.cidade}` : ""} e região. Podemos apresentar nosso trabalho e enviar um orçamento sem compromisso?`;
+  const nome = c.nome.trim();
+  const cidade = c.cidade.trim() || "Porto Belo";
+  return `Olá${nome ? `, ${nome}` : ""}! Tudo bem?\n\nAqui é da RENOVAR BR, empresa especializada em pintura, reforma e acabamento, atendendo ${cidade} e região.\n\nPodemos apresentar nosso trabalho e realizar uma avaliação e orçamento gratuitos, sem compromisso?\n\nNosso site para conhecer melhor nosso trabalho:\nhttps://renovarbr.online`;
 }
 export const waLink = (tel: string, msg: string) => `https://wa.me/${waNumero(tel)}?text=${encodeURIComponent(msg)}`;
 
