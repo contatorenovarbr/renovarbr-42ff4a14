@@ -24,6 +24,10 @@ export const Route = createFileRoute("/_authenticated/admin/escritorio")({
   head: () => ({ meta: [
     { title: "Escritório IA — Renovar BR" },
     { name: "description", content: "Área interna de prospecção, financeiro e conteúdo da Renovar BR." },
+    { property: "og:title", content: "Escritório IA — Renovar BR" },
+    { property: "og:description", content: "Área interna de prospecção, financeiro e conteúdo da Renovar BR." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
     { name: "robots", content: "noindex, nofollow" },
   ] }),
   component: Escritorio,
