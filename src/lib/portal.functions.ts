@@ -26,18 +26,34 @@ export type PortalObra = {
 export type PortalUnidade = { identificador: string; fotos: string[]; servicos: string; inicio: string | null; conclusao: string | null; atualizacoes: string };
 
 export const acessarObra = createServerFn({ method: "POST" })
-  .inputValidator((d: { id: string; senha: string }) => {
-    if (!UUID.test(d?.id ?? "") || !senhaValida(d?.senha)) throw new Error("Dados inválidos");
+  .inputValidator((d: { id?: string; empreendimento?: string; senha: string }) => {
+    const identificadorValido = d?.id ? UUID.test(d.id) : typeof d?.empreendimento === "string" && d.empreendimento.trim().length > 0 && d.empreendimento.length <= 200;
+    if (!identificadorValido || !senhaValida(d?.senha)) throw new Error("Dados inválidos");
     return d;
   })
-  .handler(async ({ data }): Promise<{ erro: PortalErro } | { obra: PortalObra }> => {
+  .handler(async ({ data }): Promise<{ erro: PortalErro } | { id: string; obra: PortalObra }> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: r, error } = await supabaseAdmin.rpc("portal_obra", { _id: data.id, _senha: data.senha, _ip: ip() });
+    let id = data.id;
+    if (!id) {
+      const identificador = data.empreendimento?.trim() ?? "";
+      if (UUID.test(identificador)) id = identificador;
+      else {
+        // Resolve only an exact name on the server. Never return a public list or
+        // any project fields before the existing password RPC authorizes access.
+        const nomeLiteral = identificador.replace(/[\\%_]/g, "\\$&");
+        const { data: encontrados, error: buscaError } = await supabaseAdmin.from("empreendimentos").select("id").ilike("titulo", nomeLiteral).limit(2);
+        if (buscaError) throw new Error("Não foi possível verificar agora.");
+        id = encontrados?.length === 1 ? encontrados[0]?.id : undefined;
+      }
+    }
+    // Unknown/ambiguous identifiers also pass through the attempt-limited RPC.
+    const alvo = id ?? "00000000-0000-0000-0000-000000000000";
+    const { data: r, error } = await supabaseAdmin.rpc("portal_obra", { _id: alvo, _senha: data.senha, _ip: ip() });
     if (error) { console.error("portal_obra", error.message); throw new Error("Não foi possível verificar agora."); }
     const res = r as Record<string, unknown>;
     if (res['erro']) return { erro: res['erro'] as PortalErro };
     const obra = res as unknown as PortalObra;
-    return { obra: { ...obra, fotos: await assinar(supabaseAdmin, obra.fotos ?? []) } };
+    return { id: alvo, obra: { ...obra, fotos: await assinar(supabaseAdmin, obra.fotos ?? []) } };
   });
 
 export const acessarUnidade = createServerFn({ method: "POST" })

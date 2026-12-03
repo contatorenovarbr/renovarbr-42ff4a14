@@ -12,7 +12,7 @@
 - Quote math lives in src/lib/orcamento.ts (tested); profit/taxes are spread into line values on the PDF. Why: single source of truth, profit stays hidden.
 - Public site reads projects only via obras_publicas() and photo access via foto_publicada(); only empreendimentos.foto_capa is public, progress fotos are client-area only. Why: client data, prices and progress photos never reach anonymous visitors.
 
-- Public projects use one RPC-fed carousel; ObraAtual renders a record, never static project data. Why: admin changes, publication and photo removals stay authoritative.
+- The homepage does not mount a projects query or list; /cliente reuses PortalAcesso and the attempt-limited portal RPC, resolving an exact project name or UUID server-side before password verification. Only the verified project and its separately password-protected units are returned. Why: clients keep their existing credentials without exposing other projects or private data.
 - Service cities share src/data/cidades.ts across the homepage and administrative selection. Why: keep supported cities consistent.
 - Client portal passwords are bcrypt hashes checked only by service-role RPCs portal_obra/portal_unidade via src/lib/portal.functions.ts (attempt-limited, short signed URLs). Why: anonymous callers can never read private unit data or photos directly.
 - Unit photos live under obras/<obraId>/unidades/<unitId>/ and never in empreendimentos.fotos. Why: unit photos stay private and are never mixed with public ones.

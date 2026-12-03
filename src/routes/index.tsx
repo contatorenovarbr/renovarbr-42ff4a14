@@ -1,10 +1,11 @@
-import { createFileRoute} from "@tanstack/react-router";
-import { ObrasPublicadas } from "@/components/ObrasPublicadas";
-import { ArrowRight, MessageCircle, PaintRoller, Layers, Brush, Building2, Wrench, Store, MapPin, ImagePlus, Check, UserCheck } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, MessageCircle, PaintRoller, Layers, Brush, Building2, Wrench, Store, MapPin, Check, UserCheck } from "lucide-react";
 import hero from "@/assets/hero.jpg";
 import { Logo } from "@/components/Logo";
 import { HeroArte } from "@/components/HeroArte";
 import { cidadesAtendidas } from "@/data/cidades";
+import { Reveal } from "@/components/Reveal";
+import { Button } from "@/components/ui/button";
 
 const WA = "https://wa.me/5547997953323?text=Ol%C3%A1%2C%20quero%20solicitar%20um%20or%C3%A7amento";
 
@@ -44,30 +45,16 @@ const audiences = ["Construtoras", "Engenheiros", "Arquitetos", "Administradoras
 
 function WhatsButton({ className = "" }: { className?: string }) {
   return (
-    <a href="#obra"
-      className={`inline-flex items-center justify-center gap-2 rounded-md border border-border px-6 py-4 font-semibold text-foreground transition hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${className}`}>
+    <Button asChild variant="outline" className={`h-auto px-6 py-4 font-semibold ${className}`}><Link to="/cliente">
       <UserCheck className="h-5 w-5" aria-hidden /> Já sou cliente
-    </a>
+    </Link></Button>
   );
 }
 function QuoteButton({ className = "" }: { className?: string }) {
   return (
-    <a href={WA} target="_blank" rel="noopener noreferrer" aria-label="Solicitar orçamento pelo WhatsApp (abre em nova aba)"
-      className={`group inline-flex items-center justify-center gap-2 rounded-md bg-primary px-7 py-4 font-bold text-primary-foreground transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${className}`}>
+    <Button asChild className={`group h-auto px-7 py-4 font-bold ${className}`}><a href={WA} target="_blank" rel="noopener noreferrer" aria-label="Solicitar orçamento pelo WhatsApp (abre em nova aba)">
       Solicitar orçamento <ArrowRight className="h-5 w-5 transition group-hover:translate-x-1" aria-hidden />
-    </a>
-  );
-}
-
-function PhotoSlot({ label, tall = false }: { label: string; tall?: boolean }) {
-  return (
-    <figure className={`placeholder-stripes relative flex flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-primary/40 bg-surface p-6 text-center ${tall ? "min-h-[420px] md:row-span-2" : "min-h-[200px]"}`}>
-      <ImagePlus className="h-8 w-8 text-primary" aria-hidden />
-      <figcaption>
-        <span className="block font-display text-lg font-bold">{label}</span>
-        <span className="mt-1 block text-xs uppercase tracking-widest text-muted-foreground">Substituir por foto real da obra</span>
-      </figcaption>
-    </figure>
+    </a></Button>
   );
 }
 
@@ -99,92 +86,100 @@ function Index() {
           </div>
         </section>
 
-        <ObrasPublicadas />
-
-
         {/* AUDIENCE */}
-        <section aria-label="Para quem atendemos" className="border-y border-border bg-surface">
-          <ul className="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-10 gap-y-3 px-5 py-6 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            {audiences.map((a) => <li key={a}>{a}</li>)}
+        <section aria-label="Para quem atendemos" className="section-trace relative overflow-hidden border-y border-border bg-surface">
+          <ul className="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-10 gap-y-4 px-5 py-8 text-xs font-semibold uppercase tracking-wider text-silver md:text-sm">
+            {audiences.map((a, i) => <li key={a}><Reveal delay={i * 65}><span className="flex items-center gap-3"><span className="h-1 w-1 bg-primary" aria-hidden />{a}</span></Reveal></li>)}
           </ul>
         </section>
 
         {/* SERVICES */}
-        <section id="servicos" className="mx-auto max-w-7xl px-5 py-24 md:py-32">
-          <div className="grid gap-6 md:grid-cols-2 md:items-end">
+        <section id="servicos" className="architectural-section relative overflow-hidden border-b border-border">
+          <div className="mx-auto max-w-7xl px-5 py-24 md:py-32">
+          <Reveal className="grid gap-6 md:grid-cols-2 md:items-end">
             <div>
               <p className="text-sm font-bold uppercase tracking-widest text-primary">Serviços</p>
               <h2 className="mt-3 text-4xl font-black uppercase md:text-6xl">O que fazemos</h2>
             </div>
             <p className="text-muted-foreground md:text-right">Soluções completas de pintura e acabamento, do preparo da superfície à entrega final.</p>
-          </div>
-          <ul className="mt-14 grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
+          </Reveal>
+          <ul className="mt-14 grid sm:grid-cols-2 lg:grid-cols-3">
             {services.map(({ icon: Icon, t, d }, i) => (
-              <li key={t} className="group bg-background p-8 transition hover:bg-surface">
+              <li key={t} className="service-cell group relative border-b border-border transition-colors duration-500 hover:bg-surface motion-reduce:transition-none">
+                <Reveal delay={(i % 3) * 100} className="h-full p-7 md:p-9">
                 <div className="flex items-center justify-between">
-                  <Icon className="h-8 w-8 text-primary" aria-hidden />
+                  <Icon className="motion-icon h-9 w-9 text-primary" aria-hidden />
                   <span className="font-display text-sm text-muted-foreground">0{i + 1}</span>
                 </div>
                 <h3 className="mt-8 text-xl font-bold">{t}</h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{d}</p>
+                </Reveal>
               </li>
             ))}
           </ul>
+          </div>
         </section>
 
         {/* PROCESS */}
-        <section id="processo" className="mx-auto max-w-7xl px-5 py-24 md:py-32">
+        <section id="processo" className="relative overflow-hidden bg-surface">
+          <div className="mx-auto max-w-7xl px-5 py-24 md:py-32">
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-            <div>
+            <Reveal>
               <p className="text-sm font-bold uppercase tracking-widest text-primary">Processo</p>
               <h2 className="mt-3 text-4xl font-black uppercase md:text-6xl">Como trabalhamos</h2>
 
-            </div>
-            <ol className="space-y-2">
+            </Reveal>
+            <ol className="process-line relative">
               {steps.map((s, i) => (
-                <li key={s.t} className="flex gap-6 border-b border-border py-7">
-                  <span className="font-display text-4xl font-black text-primary">{String(i + 1).padStart(2, "0")}</span>
-                  <div>
+                <li key={s.t} className="group relative border-b border-border">
+                  <Reveal delay={i * 60} className="flex gap-5 py-7 md:gap-8">
+                  <span className="step-number w-14 shrink-0 font-display text-4xl font-black text-primary">{String(i + 1).padStart(2, "0")}</span>
+                  <div className="min-w-0 transition-transform duration-500 group-hover:translate-x-1 motion-reduce:transform-none">
                     <h3 className="text-xl font-bold">{s.t}</h3>
                     <p className="mt-2 text-muted-foreground">{s.d}</p>
                   </div>
+                  </Reveal>
                 </li>
               ))}
             </ol>
+          </div>
           </div>
         </section>
 
         {/* AREAS */}
         <section id="areas" className="bg-paper py-24 text-paper-foreground md:py-32">
           <div className="mx-auto max-w-7xl px-5">
-            <p className="text-sm font-bold uppercase tracking-widest text-accent">Áreas atendidas</p>
+            <Reveal>
+            <p className="text-sm font-bold uppercase tracking-widest text-primary">Áreas atendidas</p>
             <h2 className="mt-3 text-4xl font-black uppercase md:text-6xl">Onde atendemos</h2>
+            </Reveal>
             <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              {areas.map((a) => (
-                <li key={a} className="flex items-center gap-3 rounded-lg border border-paper-foreground/15 p-6">
-                  <MapPin className="h-6 w-6 text-accent" aria-hidden />
-                  <span className="font-display text-xl font-bold">{a}</span>
+              {areas.map((a, i) => (
+                <li key={a} className="city-cell group min-w-0 border-t border-paper-foreground/20">
+                  <Reveal delay={i * 90} className="flex h-full flex-col gap-6 px-2 py-7">
+                  <div className="flex items-center justify-between"><MapPin className="motion-icon h-7 w-7 shrink-0 text-primary" aria-hidden /><span className="text-xs text-paper-foreground/50">SC / 0{i + 1}</span></div>
+                  <span className="break-words font-display text-xl font-bold">{a}</span>
+                  </Reveal>
                 </li>
               ))}
             </ul>
-            <p className="mt-6 text-sm opacity-70">Santa Catarina — consulte disponibilidade para outras cidades.</p>
+            <Reveal delay={200}><p className="mt-6 text-sm opacity-70">Santa Catarina — consulte disponibilidade para outras cidades.</p></Reveal>
           </div>
         </section>
 
         {/* CTA */}
-        <section aria-labelledby="cta" className="mx-auto max-w-7xl px-5 py-24 md:py-32">
-          <div className="relative overflow-hidden rounded-2xl bg-primary p-10 text-primary-foreground md:p-16">
+        <section aria-labelledby="cta" className="section-trace relative overflow-hidden bg-primary text-primary-foreground">
+          <Reveal className="mx-auto max-w-7xl px-5 py-24 md:py-32">
             <h2 id="cta" className="max-w-3xl text-4xl font-black uppercase leading-none md:text-6xl">Tem uma obra para pintar ou revitalizar?</h2>
             <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-2 font-semibold">
               {["Visita técnica", "Proposta detalhada", "Atendimento pelo WhatsApp"].map((x) => (
-                <li key={x} className="flex items-center gap-2"><Check className="h-5 w-5" aria-hidden />{x}</li>
+                <li key={x} className="flex items-center gap-2"><Check className="motion-icon h-5 w-5" aria-hidden />{x}</li>
               ))}
             </ul>
-            <a href={WA} target="_blank" rel="noopener noreferrer" aria-label="Solicitar orçamento pelo WhatsApp (abre em nova aba)"
-              className="mt-10 inline-flex items-center gap-2 rounded-md bg-background px-7 py-4 font-bold text-foreground transition hover:bg-surface">
+            <Button asChild variant="secondary" className="group mt-10 h-auto bg-background px-7 py-4 font-bold text-foreground hover:bg-surface"><a href={WA} target="_blank" rel="noopener noreferrer" aria-label="Solicitar orçamento pelo WhatsApp (abre em nova aba)">
               Solicitar orçamento <ArrowRight className="h-5 w-5" aria-hidden />
-            </a>
-          </div>
+            </a></Button>
+          </Reveal>
         </section>
       </main>
 

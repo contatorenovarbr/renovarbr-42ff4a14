@@ -19,3 +19,7 @@
 - [ ] Catálogo de produtos com preço para puxar materiais no orçamento
 - [ ] Google Search Console: publicar e concluir verificação + sitemap (aguarda aprovação de publicação)
 - [x] Entregar SQL MySQL (esquema + dados) e modelo .env para Hostinger
+
+- [ ] Retirar obras da home e abrir área do cliente com nome e senha do empreendimento
+- [ ] Animar serviços, processo, cidades e contato, respeitando movimento reduzido
+- [ ] Verificar acesso restrito, animações e telas de celular/computador
